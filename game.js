@@ -719,7 +719,75 @@ class PlayerController {
   }
 
   update(deltaTime) {
-    // Basic update - detailed logic handled in Game class
+    if (deltaTime > 0.1) deltaTime = 0.1; // Cap delta time
+
+    if (this.isInVehicle && this.currentVehicle) {
+      // Vehicle movement handled by vehicle physics
+      this.position.copy(this.currentVehicle.position);
+      this.position.y += 1;
+    } else {
+      // On-foot movement
+      const moveVector = new THREE.Vector3();
+
+      // Get camera forward/right directions
+      const forward = new THREE.Vector3();
+      this.camera.getWorldDirection(forward);
+      forward.y = 0;
+      forward.normalize();
+
+      const right = new THREE.Vector3();
+      right.crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+
+      // Input handling
+      if (this.keys['w']) moveVector.add(forward);
+      if (this.keys['s']) moveVector.sub(forward);
+      if (this.keys['d']) moveVector.add(right);
+      if (this.keys['a']) moveVector.sub(right);
+
+      // Apply movement
+      if (moveVector.length() > 0) {
+        moveVector.normalize();
+        const speed = this.keys['shift'] ? this.moveSpeed * this.sprintMultiplier : this.moveSpeed;
+        this.velocity.x = moveVector.x * speed;
+        this.velocity.z = moveVector.z * speed;
+      } else {
+        this.velocity.x *= 0.9; // Friction
+        this.velocity.z *= 0.9;
+      }
+
+      // Gravity
+      this.velocity.y += this.gravity * deltaTime;
+
+      // Ground check (simple)
+      this.isOnGround = this.position.y <= this.height;
+      if (this.isOnGround) {
+        this.position.y = this.height;
+        this.velocity.y = 0;
+
+        // Jump
+        if (this.keys[' '] && this.isOnGround) {
+          this.velocity.y = this.jumpForce;
+        }
+      }
+
+      // Update position
+      this.position.x += this.velocity.x * deltaTime;
+      this.position.y += this.velocity.y * deltaTime;
+      this.position.z += this.velocity.z * deltaTime;
+    }
+
+    // Update mesh position
+    if (this.mesh) {
+      this.mesh.position.copy(this.position);
+    }
+
+    // Update camera to follow player
+    this.camera.position.set(
+      this.position.x - 10,
+      this.position.y + 8,
+      this.position.z + 10
+    );
+    this.camera.lookAt(this.position);
   }
 }
 
@@ -1322,7 +1390,7 @@ class WeaponManager {
     this.raycaster.set(camera.position, direction);
     this.raycaster.far = weapon.range;
     const objects = [];
-    if (this.game.npcManager) this.game.npcManager.npcs.forEach(npc => { if (npc.mesh) objects.push(npc.mesh); });
+    if (this.game.npcManager) this.game.npcManager.npcs.forEach(npc => objects.push(npc));
     if (this.game.cityGenerator) this.game.cityGenerator.buildings.forEach(b => objects.push(b));
     const intersects = this.raycaster.intersectObjects(objects, true);
     if (intersects.length > 0) {
@@ -1330,13 +1398,13 @@ class WeaponManager {
       this.showHitMarker();
       if (this.game.npcManager) {
         this.game.npcManager.npcs.forEach(npc => {
-          if (npc.mesh && (hit.object === npc.mesh || hit.object.parent === npc.mesh)) {
+          if (hit.object === npc || hit.object.parent === npc) {
             if (!npc.health) npc.health = 100;
             npc.health -= weapon.damage;
             if (npc.health <= 0 && !npc.isDead) {
               npc.isDead = true;
-              npc.mesh.position.y = 0.5;
-              npc.mesh.rotation.x = Math.PI / 2;
+              npc.position.y = 0.5;
+              npc.rotation.x = Math.PI / 2;
               if (this.game.policeSystem) this.game.policeSystem.addCrime('murder');
             } else if (this.game.policeSystem) {
               this.game.policeSystem.addCrime('assault');
@@ -1590,6 +1658,10 @@ class Game {
     // Setup mission and dialogue systems
     this.dialogueSystem = new DialogueSystem();
     this.missionManager = new MissionManager(this);
+
+    // Setup weapon and police systems
+    this.weaponManager = new WeaponManager(this);
+    this.policeSystem = new PoliceSystem(this);
 
     // Start first mission after a short delay
     setTimeout(() => {
