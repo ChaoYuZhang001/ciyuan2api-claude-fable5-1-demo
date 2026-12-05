@@ -52,32 +52,32 @@ class CityGenerator {
   initMaterials() {
     // Building materials with Art Deco style
     this.materials = {
-      pastelPink: new THREE.MeshStandardMaterial({
+      pastelPink: new THREE.MeshLambertMaterial({
         color: this.colors.pastelPink,
         roughness: 0.4,
         metalness: 0.1
       }),
-      pastelTurquoise: new THREE.MeshStandardMaterial({
+      pastelTurquoise: new THREE.MeshLambertMaterial({
         color: this.colors.pastelTurquoise,
         roughness: 0.4,
         metalness: 0.1
       }),
-      pastelYellow: new THREE.MeshStandardMaterial({
+      pastelYellow: new THREE.MeshLambertMaterial({
         color: this.colors.pastelYellow,
         roughness: 0.4,
         metalness: 0.1
       }),
-      pastelCream: new THREE.MeshStandardMaterial({
+      pastelCream: new THREE.MeshLambertMaterial({
         color: this.colors.pastelCream,
         roughness: 0.3,
         metalness: 0.1
       }),
-      pastelCoral: new THREE.MeshStandardMaterial({
+      pastelCoral: new THREE.MeshLambertMaterial({
         color: this.colors.pastelCoral,
         roughness: 0.4,
         metalness: 0.1
       }),
-      white: new THREE.MeshStandardMaterial({
+      white: new THREE.MeshLambertMaterial({
         color: this.colors.white,
         roughness: 0.2,
         metalness: 0.3
@@ -91,15 +91,15 @@ class CityGenerator {
         transmission: 0.9,
         thickness: 0.5
       }),
-      road: new THREE.MeshStandardMaterial({
+      road: new THREE.MeshLambertMaterial({
         color: 0x333333,
         roughness: 0.9
       }),
-      sidewalk: new THREE.MeshStandardMaterial({
+      sidewalk: new THREE.MeshLambertMaterial({
         color: 0xCCCCCC,
         roughness: 0.8
       }),
-      ocean: new THREE.MeshStandardMaterial({
+      ocean: new THREE.MeshLambertMaterial({
         color: 0x006994,
         roughness: 0.1,
         metalness: 0.8
@@ -256,7 +256,7 @@ class CityGenerator {
     // Neon sign
     if (Math.random() > 0.5) {
       const signGeometry = new THREE.BoxGeometry(width * 0.8, 2, 0.3);
-      const signMaterial = new THREE.MeshStandardMaterial({
+      const signMaterial = new THREE.MeshLambertMaterial({
         color: Math.random() > 0.5 ? this.colors.neonPink : this.colors.neonBlue,
         emissive: Math.random() > 0.5 ? this.colors.neonPink : this.colors.neonBlue,
         emissiveIntensity: 2
@@ -336,7 +336,7 @@ class CityGenerator {
 
     // Main tower
     const bodyGeometry = new THREE.BoxGeometry(width, height, depth);
-    const bodyMaterial = new THREE.MeshStandardMaterial({
+    const bodyMaterial = new THREE.MeshLambertMaterial({
       color: this.colors.white,
       roughness: 0.3,
       metalness: 0.4
@@ -370,7 +370,7 @@ class CityGenerator {
     // Rooftop antenna/spire
     if (Math.random() > 0.6) {
       const spireGeometry = new THREE.CylinderGeometry(0.3, 0.5, 15, 8);
-      const spireMaterial = new THREE.MeshStandardMaterial({
+      const spireMaterial = new THREE.MeshLambertMaterial({
         color: 0xFF0000,
         emissive: 0xFF0000,
         emissiveIntensity: 0.5
@@ -483,7 +483,7 @@ class CityGenerator {
       this.colors.pastelTurquoise,
       this.colors.neonPurple
     ];
-    const awningMaterial = new THREE.MeshStandardMaterial({
+    const awningMaterial = new THREE.MeshLambertMaterial({
       color: awningColors[Math.floor(Math.random() * awningColors.length)]
     });
     const awning = new THREE.Mesh(awningGeometry, awningMaterial);
@@ -516,7 +516,7 @@ class CityGenerator {
 
     // Pole
     const poleGeometry = new THREE.CylinderGeometry(0.15, 0.2, 8, 8);
-    const poleMaterial = new THREE.MeshStandardMaterial({ color: 0x444444 });
+    const poleMaterial = new THREE.MeshLambertMaterial({ color: 0x444444 });
     const pole = new THREE.Mesh(poleGeometry, poleMaterial);
     pole.position.y = 4;
     pole.castShadow = true;
@@ -524,7 +524,7 @@ class CityGenerator {
 
     // Light fixture
     const fixtureGeometry = new THREE.SphereGeometry(0.5, 16, 16);
-    const fixtureMaterial = new THREE.MeshStandardMaterial({
+    const fixtureMaterial = new THREE.MeshLambertMaterial({
       color: 0xFFFFAA,
       emissive: 0xFFFFAA,
       emissiveIntensity: 1
@@ -568,14 +568,14 @@ class CityGenerator {
 
     // Trunk
     const trunkGeometry = new THREE.CylinderGeometry(0.3, 0.4, 12, 8);
-    const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x8B6F47 });
+    const trunkMaterial = new THREE.MeshLambertMaterial({ color: 0x8B6F47 });
     const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
     trunk.position.y = 6;
     trunk.castShadow = true;
     group.add(trunk);
 
     // Palm fronds
-    const frondMaterial = new THREE.MeshStandardMaterial({ color: 0x228B22 });
+    const frondMaterial = new THREE.MeshLambertMaterial({ color: 0x228B22 });
 
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2;
@@ -620,7 +620,7 @@ class CityGenerator {
 
     // Car body
     const bodyGeometry = new THREE.BoxGeometry(4, 1.5, 2);
-    const bodyMaterial = new THREE.MeshStandardMaterial({
+    const bodyMaterial = new THREE.MeshLambertMaterial({
       color: Math.random() * 0xFFFFFF,
       metalness: 0.8,
       roughness: 0.2
@@ -653,7 +653,7 @@ class CityGenerator {
 
     // Wheels
     const wheelGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16);
-    const wheelMaterial = new THREE.MeshStandardMaterial({ color: 0x222222 });
+    const wheelMaterial = new THREE.MeshLambertMaterial({ color: 0x222222 });
 
     const wheelPositions = [
       { x: 1.2, z: 1 },
