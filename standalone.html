@@ -135,7 +135,7 @@
         [[30, 30, '手枪'], [-40, 20, '冲锋枪'], [60, -30, '霰弹枪']].forEach(([x, z, name]) => {
             const pickup = new THREE.Mesh(
                 new THREE.BoxGeometry(0.5, 0.3, 0.8),
-                new THREE.MeshBasicMaterial({ color: 0xFFFF00, emissive: 0xFFFF00 })
+                new THREE.MeshStandardMaterial({ color: 0xFFFF00, emissive: 0xFFFF00, emissiveIntensity: 0.8 })
             );
             pickup.position.set(x, 1, z);
             pickup.userData.weaponName = name;
