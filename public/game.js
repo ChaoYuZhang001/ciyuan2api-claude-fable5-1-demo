@@ -731,16 +731,16 @@ class NPCManager {
   createNPC(x, z, color, name) {
     const group = new THREE.Group();
 
-    // Body (larger and more visible)
+    // Body (larger and more visible) - use MeshLambertMaterial
     const bodyGeometry = new THREE.CapsuleGeometry(0.35, 1.2, 8, 16);
-    const bodyMaterial = new THREE.MeshStandardMaterial({ color: color });
+    const bodyMaterial = new THREE.MeshLambertMaterial({ color: color });
     const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
     body.castShadow = true;
     group.add(body);
 
     // Head
     const headGeometry = new THREE.SphereGeometry(0.3, 16, 16);
-    const headMaterial = new THREE.MeshStandardMaterial({ color: 0xFFDBB0 });
+    const headMaterial = new THREE.MeshLambertMaterial({ color: 0xFFDBB0 });
     const head = new THREE.Mesh(headGeometry, headMaterial);
     head.position.y = 0.9;
     head.castShadow = true;
@@ -1014,10 +1014,10 @@ class AudioManager {
   createPlayerMesh() {
     const group = new THREE.Group();
 
-    // Larger body for better visibility
+    // Larger body for better visibility - use MeshLambertMaterial
     const bodyGeometry = new THREE.CapsuleGeometry(0.4, 1.5, 8, 16);
-    const bodyMaterial = new THREE.MeshStandardMaterial({
-      color: 0xFF6B9D,  // Vice City pink
+    const bodyMaterial = new THREE.MeshLambertMaterial({
+      color: 0xFF6B9D,
       emissive: 0xFF1744,
       emissiveIntensity: 0.2
     });
@@ -1027,9 +1027,8 @@ class AudioManager {
 
     // Larger head
     const headGeometry = new THREE.SphereGeometry(0.35, 16, 16);
-    const headMaterial = new THREE.MeshStandardMaterial({
-      color: 0xFFDBB0,
-      roughness: 0.8
+    const headMaterial = new THREE.MeshLambertMaterial({
+      color: 0xFFDBB0
     });
     const head = new THREE.Mesh(headGeometry, headMaterial);
     head.position.y = 1.1;
@@ -1038,7 +1037,7 @@ class AudioManager {
 
     // Hair
     const hairGeometry = new THREE.SphereGeometry(0.37, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.65);
-    const hairMaterial = new THREE.MeshStandardMaterial({ color: 0x2C1810 });
+    const hairMaterial = new THREE.MeshLambertMaterial({ color: 0x2C1810 });
     const hair = new THREE.Mesh(hairGeometry, hairMaterial);
     hair.position.y = 1.25;
     hair.castShadow = true;
