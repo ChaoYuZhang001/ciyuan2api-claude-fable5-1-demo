@@ -1,7 +1,4 @@
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 /**
  * VICE CITY 3D - Complete Game
@@ -1610,18 +1607,8 @@ class Game {
   }
 
   setupPostProcessing() {
-    this.composer = new EffectComposer(this.renderer);
-
-    const renderPass = new RenderPass(this.scene, this.camera);
-    this.composer.addPass(renderPass);
-
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.5,
-      0.4,
-      0.85
-    );
-    this.composer.addPass(bloomPass);
+    // Post-processing disabled — avoids exceeding MAX_TEXTURE_IMAGE_UNITS(16)
+    // Using direct renderer.render() instead of EffectComposer
   }
 
   setupLighting() {
@@ -1730,7 +1717,6 @@ class Game {
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.composer.setSize(window.innerWidth, window.innerHeight);
   }
 
   animate() {
@@ -1766,7 +1752,7 @@ class Game {
     }
 
     // Render
-    this.composer.render();
+    this.renderer.render(this.scene, this.camera);
   }
 }
 
