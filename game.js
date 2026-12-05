@@ -513,8 +513,7 @@ class CityGenerator {
     // Point light
     const pointLight = new THREE.PointLight(0xFFFFAA, 50, 20);
     pointLight.position.y = 8;
-    pointLight.castShadow = true;
-    pointLight.shadow.bias = -0.001;
+    // Shadow disabled to avoid exceeding MAX_TEXTURE_IMAGE_UNITS
     group.add(pointLight);
 
     group.position.set(x, 0, z);
@@ -1388,6 +1387,7 @@ class WeaponManager {
     direction.unproject(camera);
     direction.sub(camera.position).normalize();
     this.raycaster.set(camera.position, direction);
+    this.raycaster.camera = camera;
     this.raycaster.far = weapon.range;
     const objects = [];
     if (this.game.npcManager) this.game.npcManager.npcs.forEach(npc => objects.push(npc));
@@ -1619,8 +1619,7 @@ class Game {
     });
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Shadows disabled to avoid exceeding MAX_TEXTURE_IMAGE_UNITS(16)
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.2;
 
@@ -1691,15 +1690,7 @@ class Game {
     // Sun (directional light)
     this.sun = new THREE.DirectionalLight(0xFFFFAA, 1.5);
     this.sun.position.set(50, 100, 50);
-    this.sun.castShadow = true;
-    this.sun.shadow.camera.left = -100;
-    this.sun.shadow.camera.right = 100;
-    this.sun.shadow.camera.top = 100;
-    this.sun.shadow.camera.bottom = -100;
-    this.sun.shadow.camera.near = 0.1;
-    this.sun.shadow.camera.far = 300;
-    this.sun.shadow.mapSize.width = 2048;
-    this.sun.shadow.mapSize.height = 2048;
+    // Shadows disabled to avoid exceeding MAX_TEXTURE_IMAGE_UNITS(16)
     this.scene.add(this.sun);
   }
 
