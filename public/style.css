@@ -1,0 +1,299 @@
+/* Vice City 3D - UI Styling */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    touch-action: none;
+}
+
+/* Loading Screen */
+#loadingScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #FF6B9D 0%, #FEC163 50%, #A8E6CF 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: opacity 0.5s;
+}
+
+#loadingScreen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loading-logo {
+    font-size: 4rem;
+    font-weight: 900;
+    text-shadow: 0 0 20px rgba(255, 107, 157, 0.8),
+                 0 0 40px rgba(254, 193, 99, 0.6);
+    margin-bottom: 2rem;
+    animation: pulse 2s infinite;
+}
+
+.loading-bar {
+    width: 300px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.loading-progress {
+    height: 100%;
+    background: linear-gradient(90deg, #FF6B9D, #FEC163);
+    width: 0%;
+    transition: width 0.3s;
+    box-shadow: 0 0 10px rgba(255, 107, 157, 0.8);
+}
+
+.loading-text {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+/* HUD */
+#hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Health Bar */
+.health-container {
+    position: absolute;
+    bottom: 30px;
+    left: 30px;
+    pointer-events: auto;
+}
+
+.health-label {
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+.health-bar {
+    width: 200px;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.health-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FF6B9D, #FF4757);
+    width: 100%;
+    transition: width 0.3s;
+    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+/* Wanted Level */
+.wanted-container {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    display: flex;
+    gap: 5px;
+}
+
+.star {
+    width: 30px;
+    height: 30px;
+    color: #FFD700;
+    font-size: 1.5rem;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    opacity: 0.3;
+}
+
+.star.active {
+    opacity: 1;
+    animation: starBlink 0.5s;
+}
+
+@keyframes starBlink {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+/* Minimap */
+.minimap-container {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    width: 200px;
+    height: 200px;
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+#minimap {
+    width: 100%;
+    height: 100%;
+}
+
+/* Speed/Vehicle Info */
+.vehicle-info {
+    position: absolute;
+    bottom: 70px;
+    left: 30px;
+    font-size: 2rem;
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+    display: none;
+}
+
+.vehicle-info.active {
+    display: block;
+}
+
+/* Time/Weather */
+.time-display {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    font-size: 1.2rem;
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+/* Controls Help */
+.controls-help {
+    position: absolute;
+    top: 50%;
+    right: 30px;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.9rem;
+    max-width: 250px;
+}
+
+.controls-help h3 {
+    margin-bottom: 10px;
+    color: #FEC163;
+    text-shadow: 0 0 5px rgba(254, 193, 99, 0.5);
+}
+
+.controls-help ul {
+    list-style: none;
+}
+
+.controls-help li {
+    margin: 5px 0;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.controls-help kbd {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: monospace;
+    margin-right: 5px;
+}
+
+/* Mobile Controls */
+@media (max-width: 768px) {
+    .controls-help {
+        display: none;
+    }
+
+    .minimap-container {
+        width: 150px;
+        height: 150px;
+        bottom: 20px;
+        right: 20px;
+    }
+
+    .health-container {
+        bottom: 20px;
+        left: 20px;
+    }
+
+    .health-bar {
+        width: 150px;
+        height: 15px;
+    }
+}
+
+/* Touch Controls (will be generated dynamically) */
+.touch-controls {
+    position: fixed;
+    bottom: 20px;
+    display: none;
+    pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+    .touch-controls {
+        display: flex;
+    }
+}
+
+.touch-joystick {
+    position: fixed;
+    bottom: 30px;
+    left: 30px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+.touch-buttons {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    gap: 10px;
+}
+
+.touch-button {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
