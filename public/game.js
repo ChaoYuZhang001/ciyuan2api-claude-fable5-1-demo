@@ -693,6 +693,297 @@ class PlayerController {
     this.height = 1.8;
     this.radius = 0.5;
 
+// NPC System - Add after Player class
+
+class NPCManager {
+  constructor(scene) {
+    this.scene = scene;
+    this.npcs = [];
+    this.npcCount = 25;
+  }
+
+  createNPCs() {
+    const names = ['李明', '王芳', '张伟', '刘娜', '陈杰', '赵敏', '孙磊', '周静', '吴强', '郑丽',
+                   'John', 'Maria', 'Carlos', 'Anna', 'Mike', 'Lisa', 'David', 'Sarah'];
+
+    const colors = [
+      0xFF6B9D, // Pink
+      0x3498db, // Blue
+      0xe74c3c, // Red
+      0x2ecc71, // Green
+      0xf39c12, // Orange
+      0x9b59b6, // Purple
+      0x1abc9c, // Turquoise
+      0xf1c40f  // Yellow
+    ];
+
+    for (let i = 0; i < this.npcCount; i++) {
+      const x = (Math.random() - 0.5) * 180;
+      const z = (Math.random() - 0.5) * 180;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const name = names[Math.floor(Math.random() * names.length)];
+
+      const npc = this.createNPC(x, z, color, name);
+      this.npcs.push(npc);
+    }
+  }
+
+  createNPC(x, z, color, name) {
+    const group = new THREE.Group();
+
+    // Body (larger and more visible)
+    const bodyGeometry = new THREE.CapsuleGeometry(0.35, 1.2, 8, 16);
+    const bodyMaterial = new THREE.MeshStandardMaterial({ color: color });
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    body.castShadow = true;
+    group.add(body);
+
+    // Head
+    const headGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+    const headMaterial = new THREE.MeshStandardMaterial({ color: 0xFFDBB0 });
+    const head = new THREE.Mesh(headGeometry, headMaterial);
+    head.position.y = 0.9;
+    head.castShadow = true;
+    group.add(head);
+
+    // Name tag above NPC
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    ctx.fillRect(0, 0, 256, 64);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 28px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(name, 128, 40);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    const spriteMat = new THREE.SpriteMaterial({ map: texture });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.y = 2;
+    sprite.scale.set(2, 0.5, 1);
+    group.add(sprite);
+
+    group.position.set(x, 1, z);
+
+    // AI properties
+    group.userData.npc = {
+      walkSpeed: 0.5 + Math.random() * 0.5,
+      direction: Math.random() * Math.PI * 2,
+      changeDirectionTimer: 0,
+      changeDirectionInterval: 3 + Math.random() * 4
+    };
+
+    this.scene.add(group);
+    return group;
+  }
+
+  update(deltaTime) {
+    this.npcs.forEach(npc => {
+      const data = npc.userData.npc;
+
+      // Update direction timer
+      data.changeDirectionTimer += deltaTime;
+      if (data.changeDirectionTimer >= data.changeDirectionInterval) {
+        data.direction = Math.random() * Math.PI * 2;
+        data.changeDirectionTimer = 0;
+      }
+
+      // Move NPC
+      const moveX = Math.cos(data.direction) * data.walkSpeed * deltaTime;
+      const moveZ = Math.sin(data.direction) * data.walkSpeed * deltaTime;
+
+      npc.position.x += moveX;
+      npc.position.z += moveZ;
+
+      // Keep NPCs in bounds
+      const bounds = 90;
+      if (Math.abs(npc.position.x) > bounds) {
+        npc.position.x = Math.sign(npc.position.x) * bounds;
+        data.direction = Math.PI - data.direction;
+      }
+      if (Math.abs(npc.position.z) > bounds) {
+        npc.position.z = Math.sign(npc.position.z) * bounds;
+        data.direction = -data.direction;
+      }
+
+      // Rotate to face movement direction
+      npc.rotation.y = -data.direction + Math.PI / 2;
+    });
+  }
+}
+// Audio System - Background Music and Sound Effects
+
+class AudioManager {
+  constructor() {
+    this.audioContext = null;
+    this.musicGain = null;
+    this.sfxGain = null;
+    this.isPlaying = false;
+    this.musicVolume = 0.3;
+    this.sfxVolume = 0.5;
+  }
+
+  init() {
+    // Create audio context
+    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    // Create gain nodes for volume control
+    this.musicGain = this.audioContext.createGain();
+    this.musicGain.gain.value = this.musicVolume;
+    this.musicGain.connect(this.audioContext.destination);
+
+    this.sfxGain = this.audioContext.createGain();
+    this.sfxGain.gain.value = this.sfxVolume;
+    this.sfxGain.connect(this.audioContext.destination);
+
+    // Start background music
+    this.playBackgroundMusic();
+
+    // Add UI controls
+    this.createAudioControls();
+  }
+
+  playBackgroundMusic() {
+    if (!this.audioContext) return;
+
+    // Create synthesized Vice City style music
+    this.createSynthMusic();
+    this.isPlaying = true;
+  }
+
+  createSynthMusic() {
+    const now = this.audioContext.currentTime;
+
+    // Bass line (80s synth style)
+    const bassNotes = [
+      { freq: 110, time: 0, duration: 0.5 },
+      { freq: 110, time: 0.5, duration: 0.5 },
+      { freq: 130.81, time: 1, duration: 0.5 },
+      { freq: 98, time: 1.5, duration: 0.5 }
+    ];
+
+    bassNotes.forEach(note => {
+      const osc = this.audioContext.createOscillator();
+      const gain = this.audioContext.createGain();
+
+      osc.type = 'sawtooth';
+      osc.frequency.value = note.freq;
+
+      gain.gain.setValueAtTime(0, now + note.time);
+      gain.gain.linearRampToValueAtTime(0.15, now + note.time + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + note.time + note.duration);
+
+      osc.connect(gain);
+      gain.connect(this.musicGain);
+
+      osc.start(now + note.time);
+      osc.stop(now + note.time + note.duration);
+    });
+
+    // Synth lead
+    const leadNotes = [
+      { freq: 440, time: 0, duration: 0.3 },
+      { freq: 494, time: 0.4, duration: 0.3 },
+      { freq: 523, time: 0.8, duration: 0.4 },
+      { freq: 587, time: 1.3, duration: 0.5 }
+    ];
+
+    leadNotes.forEach(note => {
+      const osc = this.audioContext.createOscillator();
+      const gain = this.audioContext.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.value = note.freq;
+
+      gain.gain.setValueAtTime(0, now + note.time);
+      gain.gain.linearRampToValueAtTime(0.08, now + note.time + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + note.time + note.duration);
+
+      osc.connect(gain);
+      gain.connect(this.musicGain);
+
+      osc.start(now + note.time);
+      osc.stop(now + note.time + note.duration);
+    });
+
+    // Loop the music
+    setTimeout(() => {
+      if (this.isPlaying) {
+        this.createSynthMusic();
+      }
+    }, 2000);
+  }
+
+  playOceanAmbience() {
+    if (!this.audioContext) return;
+
+    const bufferSize = this.audioContext.sampleRate * 2;
+    const buffer = this.audioContext.createBuffer(1, bufferSize, this.audioContext.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    // Generate ocean wave sound
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * 0.1 * Math.sin(i / 1000);
+    }
+
+    const source = this.audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+
+    const gain = this.audioContext.createGain();
+    gain.gain.value = 0.15;
+
+    source.connect(gain);
+    gain.connect(this.sfxGain);
+    source.start();
+  }
+
+  createAudioControls() {
+    const controlsHTML = `
+      <div id="audioControls" style="position: fixed; bottom: 20px; left: 20px; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 10px; color: white; font-size: 14px; z-index: 100;">
+        <div style="margin-bottom: 10px; font-weight: bold;">🎵 音频控制</div>
+        <div style="margin: 5px 0;">
+          <label>音乐: <input type="range" id="musicVolume" min="0" max="100" value="30" style="width: 100px;"></label>
+        </div>
+        <div style="margin: 5px 0;">
+          <label>音效: <input type="range" id="sfxVolume" min="0" max="100" value="50" style="width: 100px;"></label>
+        </div>
+        <button id="toggleMusic" style="margin-top: 5px; padding: 5px 10px; cursor: pointer;">🔊 静音</button>
+      </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', controlsHTML);
+
+    // Setup event listeners
+    document.getElementById('musicVolume').addEventListener('input', (e) => {
+      this.musicVolume = e.target.value / 100;
+      if (this.musicGain) this.musicGain.gain.value = this.musicVolume;
+    });
+
+    document.getElementById('sfxVolume').addEventListener('input', (e) => {
+      this.sfxVolume = e.target.value / 100;
+      if (this.sfxGain) this.sfxGain.gain.value = this.sfxVolume;
+    });
+
+    document.getElementById('toggleMusic').addEventListener('click', (e) => {
+      this.isPlaying = !this.isPlaying;
+      e.target.textContent = this.isPlaying ? '🔊 静音' : '🔇 播放';
+      if (this.isPlaying) {
+        this.playBackgroundMusic();
+      }
+    });
+  }
+
+  setVolume(type, value) {
+    if (type === 'music' && this.musicGain) {
+      this.musicGain.gain.value = value;
+    } else if (type === 'sfx' && this.sfxGain) {
+      this.sfxGain.gain.value = value;
+    }
+  }
+}
     // Movement
     this.moveSpeed = 10;
     this.sprintMultiplier = 2;
@@ -723,20 +1014,68 @@ class PlayerController {
   createPlayerMesh() {
     const group = new THREE.Group();
 
-    // Body
-    const bodyGeometry = new THREE.CapsuleGeometry(0.3, 1, 8, 16);
-    const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0x3498db });
+    // Larger body for better visibility
+    const bodyGeometry = new THREE.CapsuleGeometry(0.4, 1.5, 8, 16);
+    const bodyMaterial = new THREE.MeshStandardMaterial({
+      color: 0xFF6B9D,  // Vice City pink
+      emissive: 0xFF1744,
+      emissiveIntensity: 0.2
+    });
     const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
     body.castShadow = true;
     group.add(body);
 
-    // Head
-    const headGeometry = new THREE.SphereGeometry(0.25, 16, 16);
-    const headMaterial = new THREE.MeshStandardMaterial({ color: 0xFFDBB0 });
+    // Larger head
+    const headGeometry = new THREE.SphereGeometry(0.35, 16, 16);
+    const headMaterial = new THREE.MeshStandardMaterial({
+      color: 0xFFDBB0,
+      roughness: 0.8
+    });
     const head = new THREE.Mesh(headGeometry, headMaterial);
-    head.position.y = 0.75;
+    head.position.y = 1.1;
     head.castShadow = true;
     group.add(head);
+
+    // Hair
+    const hairGeometry = new THREE.SphereGeometry(0.37, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.65);
+    const hairMaterial = new THREE.MeshStandardMaterial({ color: 0x2C1810 });
+    const hair = new THREE.Mesh(hairGeometry, hairMaterial);
+    hair.position.y = 1.25;
+    hair.castShadow = true;
+    group.add(hair);
+
+    // Large YOU marker above player
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 128;
+    const ctx = canvas.getContext('2d');
+
+    // Glowing background
+    ctx.fillStyle = 'rgba(255, 107, 157, 0.9)';
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.fillRect(0, 0, 512, 10);
+    ctx.fillRect(0, 118, 512, 10);
+
+    // Text
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 48px Arial';
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+    ctx.shadowBlur = 10;
+    ctx.fillText('你 (YOU)', 256, 75);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    const spriteMat = new THREE.SpriteMaterial({ map: texture });
+    const sprite = new THREE.Sprite(spriteMat);
+    sprite.position.y = 2.8;
+    sprite.scale.set(4, 1, 1);
+    group.add(sprite);
+
+    // Add a light to make player more visible
+    const playerLight = new THREE.PointLight(0xFF6B9D, 2, 5);
+    playerLight.position.y = 1;
+    group.add(playerLight);
 
     this.mesh = group;
     this.mesh.position.copy(this.position);
@@ -1189,7 +1528,18 @@ class Game {
     this.updateLoading(70, 'Adding vehicles...');
     this.cityGenerator.spawnVehicles();
 
-    this.updateLoading(90, 'Finalizing...');
+    this.updateLoading(85, 'Adding NPCs...');
+    // Create NPCs
+    this.npcManager = new NPCManager(this.scene);
+    this.npcManager.createNPCs();
+
+    this.updateLoading(90, 'Initializing audio...');
+    // Create audio system
+    this.audioManager = new AudioManager();
+    this.audioManager.init();
+    this.audioManager.playOceanAmbience();
+
+    this.updateLoading(95, 'Finalizing...');
     await this.delay(500);
 
     this.updateLoading(100, 'Complete!');
@@ -1227,6 +1577,11 @@ class Game {
 
       // Update player
       this.player.update(deltaTime);
+
+      // Update NPCs
+      if (this.npcManager) {
+        this.npcManager.update(deltaTime);
+      }
 
       // Update minimap
       this.minimap.update();
