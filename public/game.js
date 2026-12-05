@@ -668,9 +668,16 @@ class PlayerController {
     this.rotation = 0;
     this.height = 1.8;
     this.radius = 0.5;
+  }
 
-// NPC System - Add after Player class
+  update(deltaTime) {
+    // Player update logic handled in Game class
+  }
+}
 
+// ============================================================================
+// NPC SYSTEM
+// ============================================================================
 class NPCManager {
   constructor(scene) {
     this.scene = scene;
