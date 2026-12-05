@@ -668,10 +668,61 @@ class PlayerController {
     this.rotation = 0;
     this.height = 1.8;
     this.radius = 0.5;
+
+    // Movement
+    this.moveSpeed = 10;
+    this.sprintMultiplier = 2;
+    this.jumpForce = 8;
+    this.gravity = -20;
+
+    // State
+    this.isOnGround = false;
+    this.isSprinting = false;
+    this.isInVehicle = false;
+    this.currentVehicle = null;
+
+    // Health
+    this.health = 100;
+    this.maxHealth = 100;
+
+    // Input
+    this.keys = {};
+    this.mouse = { x: 0, y: 0, dragging: false };
+
+    // Create player representation
+    this.createPlayerMesh();
+    this.setupControls();
+  }
+
+  createPlayerMesh() {
+    const group = new THREE.Group();
+    const bodyGeometry = new THREE.CapsuleGeometry(0.4, 1.5, 8, 16);
+    const bodyMaterial = new THREE.MeshLambertMaterial({
+      color: 0xFF6B9D,
+      emissive: 0xFF1744,
+      emissiveIntensity: 0.3
+    });
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    body.castShadow = true;
+    group.add(body);
+
+    // Add point light
+    const light = new THREE.PointLight(0xFF6B9D, 2, 10);
+    light.position.y = 1;
+    group.add(light);
+
+    this.mesh = group;
+    this.mesh.position.copy(this.position);
+    this.scene.add(this.mesh);
+  }
+
+  setupControls() {
+    document.addEventListener('keydown', (e) => { this.keys[e.key.toLowerCase()] = true; });
+    document.addEventListener('keyup', (e) => { this.keys[e.key.toLowerCase()] = false; });
   }
 
   update(deltaTime) {
-    // Player update logic handled in Game class
+    // Basic update - detailed logic handled in Game class
   }
 }
 
