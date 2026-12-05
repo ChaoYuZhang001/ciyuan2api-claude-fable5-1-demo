@@ -3,290 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vice City 3D - Download & Deploy</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #FF6B9D 0%, #FEC163 50%, #A8E6CF 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .container {
-            background: white;
-            border-radius: 20px;
-            padding: 40px;
-            max-width: 800px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        }
-
-        h1 {
-            font-size: 3rem;
-            margin-bottom: 10px;
-            background: linear-gradient(135deg, #FF6B9D, #FEC163);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .subtitle {
-            color: #666;
-            margin-bottom: 30px;
-            font-size: 1.1rem;
-        }
-
-        .section {
-            margin: 30px 0;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border-left: 4px solid #FF6B9D;
-        }
-
-        .section h2 {
-            color: #333;
-            margin-bottom: 15px;
-            font-size: 1.5rem;
-        }
-
-        .button {
-            display: inline-block;
-            padding: 15px 30px;
-            background: linear-gradient(135deg, #FF6B9D, #FEC163);
-            color: white;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: bold;
-            margin: 10px 10px 10px 0;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
-        }
-
-        .button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255, 107, 157, 0.4);
-        }
-
-        .button.secondary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-        }
-
-        .button.secondary:hover {
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        .features {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-
-        .feature {
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .feature-icon {
-            font-size: 2rem;
-            margin-bottom: 10px;
-        }
-
-        .feature-text {
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        .steps {
-            counter-reset: step;
-            list-style: none;
-        }
-
-        .steps li {
-            counter-increment: step;
-            margin: 15px 0;
-            padding-left: 40px;
-            position: relative;
-        }
-
-        .steps li::before {
-            content: counter(step);
-            position: absolute;
-            left: 0;
-            top: 0;
-            background: linear-gradient(135deg, #FF6B9D, #FEC163);
-            color: white;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-        }
-
-        code {
-            background: #333;
-            color: #0f0;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-family: 'Courier New', monospace;
-        }
-
-        .stats {
-            display: flex;
-            justify-content: space-around;
-            margin: 20px 0;
-            padding: 20px;
-            background: white;
-            border-radius: 10px;
-        }
-
-        .stat {
-            text-align: center;
-        }
-
-        .stat-number {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #FF6B9D;
-        }
-
-        .stat-label {
-            color: #666;
-            font-size: 0.9rem;
-        }
-    </style>
+    <title>Vice City 3D - GTA6 Recreation</title>
+    <meta name="description" content="Explore Vice City in full 3D - A browser-based GTA6 recreation with Art Deco architecture, vehicles, and open-world gameplay">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>🌴 VICE CITY 3D 🌴</h1>
-        <div class="subtitle">GTA6-Inspired Browser Game - Fully Playable, Zero Installation</div>
+    <!-- Loading Screen -->
+    <div id="loadingScreen">
+        <div class="loading-logo">🌴 VICE CITY 🌴</div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loadingProgress"></div>
+        </div>
+        <div class="loading-text" id="loadingText">Initializing...</div>
+    </div>
 
-        <div class="section">
-            <h2>🎮 Play Now</h2>
-            <a href="public/index.html" class="button" target="_blank">▶ Launch Game</a>
-            <a href="http://localhost:8888" class="button secondary" target="_blank">🌐 Open in Server</a>
+    <!-- Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" style="display: none;">
+        <!-- Time Display -->
+        <div class="time-display" id="timeDisplay">
+            <div>12:00 PM</div>
+            <div style="font-size: 0.8rem; opacity: 0.7;">Sunny</div>
         </div>
 
-        <div class="stats">
-            <div class="stat">
-                <div class="stat-number">150+</div>
-                <div class="stat-label">Buildings</div>
-            </div>
-            <div class="stat">
-                <div class="stat-number">30</div>
-                <div class="stat-label">Vehicles</div>
-            </div>
-            <div class="stat">
-                <div class="stat-number">52KB</div>
-                <div class="stat-label">Total Size</div>
-            </div>
-            <div class="stat">
-                <div class="stat-number">1249</div>
-                <div class="stat-label">Lines of Code</div>
-            </div>
-        </div>
-
-        <div class="section">
-            <h2>✨ Features</h2>
-            <div class="features">
-                <div class="feature">
-                    <div class="feature-icon">🏙️</div>
-                    <div class="feature-text">Art Deco City</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">🚗</div>
-                    <div class="feature-text">Drivable Vehicles</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">🌊</div>
-                    <div class="feature-text">Animated Ocean</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">☀️</div>
-                    <div class="feature-text">Day/Night Cycle</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">🗺️</div>
-                    <div class="feature-text">Full Minimap</div>
-                </div>
-                <div class="feature">
-                    <div class="feature-icon">⚡</div>
-                    <div class="feature-text">Physics Engine</div>
-                </div>
+        <!-- Health -->
+        <div class="health-container">
+            <div class="health-label">HEALTH</div>
+            <div class="health-bar">
+                <div class="health-fill" id="healthFill"></div>
             </div>
         </div>
 
-        <div class="section">
-            <h2>🚀 Deploy to CDN (Get Public URL)</h2>
-            <p style="margin-bottom: 15px;"><strong>Fastest method - Netlify Drop (30 seconds):</strong></p>
-            <ol class="steps">
-                <li>Download the game package below</li>
-                <li>Go to <a href="https://app.netlify.com/drop" target="_blank">app.netlify.com/drop</a></li>
-                <li>Drag the <code>public</code> folder or <code>vice-city-3d-game.zip</code></li>
-                <li>Get instant live URL!</li>
-            </ol>
-            <a href="vice-city-3d-game.zip" class="button" download>📥 Download Package (11KB)</a>
-            <a href="https://app.netlify.com/drop" class="button secondary" target="_blank">🌐 Open Netlify Drop</a>
+        <!-- Vehicle Speed -->
+        <div class="vehicle-info" id="vehicleInfo">
+            <div id="speedometer">0 MPH</div>
         </div>
 
-        <div class="section">
-            <h2>🎮 Controls</h2>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
-                <div><code>W A S D</code> - Move</div>
-                <div><code>Shift</code> - Sprint</div>
-                <div><code>Space</code> - Jump / Handbrake</div>
-                <div><code>E</code> - Enter/Exit Vehicle</div>
-                <div><code>Mouse</code> - Look Around</div>
-                <div><code>Scroll</code> - Zoom Camera</div>
-            </div>
+        <!-- Wanted Level -->
+        <div class="wanted-container" id="wantedLevel">
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
         </div>
 
-        <div class="section">
-            <h2>📋 More Options</h2>
-            <p style="margin-bottom: 15px;">Alternative deployment services:</p>
-            <ul style="list-style: none; padding: 0;">
-                <li style="margin: 8px 0;">• <a href="https://vercel.com/new" target="_blank">Vercel</a> - Professional hosting</li>
-                <li style="margin: 8px 0;">• <a href="https://pages.cloudflare.com" target="_blank">Cloudflare Pages</a> - Fast CDN</li>
-                <li style="margin: 8px 0;">• <a href="https://pages.github.com" target="_blank">GitHub Pages</a> - Free & permanent</li>
+        <!-- Minimap -->
+        <div class="minimap-container">
+            <canvas id="minimap" width="200" height="200"></canvas>
+        </div>
+
+        <!-- Controls Help -->
+        <div class="controls-help">
+            <h3>CONTROLS</h3>
+            <ul>
+                <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</li>
+                <li><kbd>Shift</kbd> Sprint</li>
+                <li><kbd>Space</kbd> Jump</li>
+                <li><kbd>E</kbd> Enter/Exit Vehicle</li>
+                <li><kbd>Mouse</kbd> Look Around</li>
             </ul>
-            <p style="margin-top: 20px;">
-                <a href="DEPLOY.md" target="_blank">📖 Full Deployment Guide</a> •
-                <a href="README.md" target="_blank">📄 Documentation</a> •
-                <a href="QUICK-START.txt" target="_blank">⚡ Quick Start</a>
-            </p>
-        </div>
-
-        <div class="section">
-            <h2>💻 Technical Details</h2>
-            <ul style="margin-left: 20px;">
-                <li>Built with Three.js & Cannon.js</li>
-                <li>No build process required</li>
-                <li>Works in all modern browsers</li>
-                <li>Mobile-friendly with touch controls</li>
-                <li>52KB total (loads instantly)</li>
-            </ul>
-        </div>
-
-        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px solid #eee;">
-            <p style="color: #666;">
-                Built with ❤️ using Three.js, Cannon.js, and pure JavaScript<br>
-                <strong>🌴 Enjoy Vice City! ☀️🏖️🚗</strong>
-            </p>
         </div>
     </div>
+
+    <!-- Three.js from CDN -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <!-- Main Game Script -->
+    <script type="module" src="game.js"></script>
 </body>
 </html>
