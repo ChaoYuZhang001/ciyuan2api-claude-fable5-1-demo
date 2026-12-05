@@ -2,6 +2,10 @@
 
 A comprehensive 3D recreation of Vice City from GTA6, built with Three.js and running entirely in the browser.
 
+## 🎮 [PLAY NOW](https://chaoyuzhang001.github.io/ciyuan2api-claude-fable5-1-demo/)
+
+**Live Demo:** https://chaoyuzhang001.github.io/ciyuan2api-claude-fable5-1-demo/
+
 ## ✨ Features
 
 - **Full 3D Open World** - Explore a procedurally generated Vice City inspired by Miami
