@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>魔都GTA6 - 武器搜集</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'PingFang SC', sans-serif; overflow: hidden; }
+        canvas { display: block; }
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0,0,0,0.7);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 100;
+        }
+        #info div { margin: 5px 0; }
+        .label { color: #00d4ff; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <div><span class="label">加载中...</span></div>
+        <div id="status">正在初始化...</div>
+    </div>
+    
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+      }
+    }
+    </script>
+    
+    <script type="module">
+        import * as THREE from 'three';
+        import * as CANNON from 'cannon-es';
+        
+        const status = document.getElementById('status');
+        
+        // Initialize scene
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB);
+        scene.fog = new THREE.Fog(0x87CEEB, 100, 1000);
+        
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+        camera.position.set(0, 50, 100);
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+        
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(100, 200, 100);
+        scene.add(directionalLight);
+        
+        status.textContent = "物理引擎初始化...";
+        
+        // Physics world
+        const world = new CANNON.World();
+        world.gravity.set(0, -9.82, 0);
+        
+        // Ground
+        const groundShape = new CANNON.Plane();
+        const groundBody = new CANNON.Body({ mass: 0 });
+        groundBody.addShape(groundShape);
+        groundBody.quaternion.setFromAxisAngle(new CANNON.Vec3(1, 0, 0), -Math.PI / 2);
+        world.addBody(groundBody);
+        
+        const groundGeo = new THREE.PlaneGeometry(2000, 2000);
+        const groundMat = new THREE.MeshStandardMaterial({ color: 0x228B22 });
+        const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+        groundMesh.rotation.x = -Math.PI / 2;
+        scene.add(groundMesh);
+        
+        status.textContent = "生成上海城市...";
+        
+        // Simple Shanghai city - 外滩 colonial buildings
+        for (let i = 0; i < 20; i++) {
+            const x = -500 + Math.random() * 400;
+            const z = Math.random() * 300;
+            const width = 20 + Math.random() * 15;
+            const height = 40 + Math.random() * 30;
+            const depth = 15 + Math.random() * 10;
+            
+            const geo = new THREE.BoxGeometry(width, height, depth);
+            const mat = new THREE.MeshStandardMaterial({ 
+                color: i % 2 === 0 ? 0x8B7355 : 0xD2B48C 
+            });
+            const building = new THREE.Mesh(geo, mat);
+            building.position.set(x, height / 2, z);
+            scene.add(building);
+        }
+        
+        // 东方明珠塔
+        const towerGroup = new THREE.Group();
+        const lowerSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(25, 32, 32),
+            new THREE.MeshStandardMaterial({ color: 0xC8102E, emissive: 0xC8102E, emissiveIntensity: 0.2 })
+        );
+        lowerSphere.position.y = 80;
+        towerGroup.add(lowerSphere);
+        
+        const middleSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(30, 32, 32),
+            new THREE.MeshStandardMaterial({ color: 0xC8102E, emissive: 0xC8102E, emissiveIntensity: 0.2 })
+        );
+        middleSphere.position.y = 180;
+        towerGroup.add(middleSphere);
+        
+        const pillar = new THREE.Mesh(
+            new THREE.CylinderGeometry(8, 10, 320, 8),
+            new THREE.MeshStandardMaterial({ color: 0x808080, metalness: 0.8 })
+        );
+        pillar.position.y = 160;
+        towerGroup.add(pillar);
+        
+        towerGroup.position.set(500, 0, 0);
+        scene.add(towerGroup);
+        
+        status.textContent = "创建武器拾取点...";
+        
+        // Weapon pickups
+        const weapons = [];
+        [[30, 30, '手枪'], [-40, 20, '冲锋枪'], [60, -30, '霰弹枪']].forEach(([x, z, name]) => {
+            const pickup = new THREE.Mesh(
+                new THREE.BoxGeometry(0.5, 0.3, 0.8),
+                new THREE.MeshBasicMaterial({ color: 0xFFFF00, emissive: 0xFFFF00 })
+            );
+            pickup.position.set(x, 1, z);
+            pickup.userData.weaponName = name;
+            scene.add(pickup);
+            weapons.push(pickup);
+        });
+        
+        status.textContent = "✅ 加载完成！WASD移动";
+        
+        // Player
+        const playerShape = new CANNON.Cylinder(0.5, 0.5, 1.8, 8);
+        const playerBody = new CANNON.Body({ mass: 80 });
+        playerBody.addShape(playerShape);
+        playerBody.position.set(0, 2, 0);
+        world.addBody(playerBody);
+        
+        const keys = {};
+        window.addEventListener('keydown', e => keys[e.code] = true);
+        window.addEventListener('keyup', e => keys[e.code] = false);
+        
+        // Game loop
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const deltaTime = Math.min(clock.getDelta(), 0.1);
+            
+            // Player movement
+            const moveDir = new THREE.Vector3();
+            const cameraDir = new THREE.Vector3();
+            camera.getWorldDirection(cameraDir);
+            cameraDir.y = 0;
+            cameraDir.normalize();
+            
+            const right = new THREE.Vector3();
+            right.crossVectors(cameraDir, new THREE.Vector3(0, 1, 0)).normalize();
+            
+            if (keys['KeyW']) moveDir.add(cameraDir);
+            if (keys['KeyS']) moveDir.sub(cameraDir);
+            if (keys['KeyD']) moveDir.add(right);
+            if (keys['KeyA']) moveDir.sub(right);
+            
+            if (moveDir.length() > 0) {
+                moveDir.normalize();
+                const force = new CANNON.Vec3(moveDir.x * 150, 0, moveDir.z * 150);
+                playerBody.applyForce(force, playerBody.position);
+            }
+            
+            // Physics step
+            world.step(deltaTime);
+            
+            // Weapon rotation
+            weapons.forEach(w => w.rotation.y += 0.02);
+            
+            // Camera follow
+            camera.position.lerp(new THREE.Vector3(
+                playerBody.position.x - cameraDir.x * 10,
+                playerBody.position.y + 8,
+                playerBody.position.z - cameraDir.z * 10
+            ), 0.1);
+            
+            camera.lookAt(playerBody.position.x, playerBody.position.y + 1.6, playerBody.position.z);
+            
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

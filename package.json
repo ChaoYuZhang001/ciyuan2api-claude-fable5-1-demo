@@ -1,0 +1,17 @@
+{
+  "name": "shanghai-gta6",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --watch",
+    "build": "NODE_ENV=production node build.mjs",
+    "serve": "npx http-server . -p 8080 -o"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.20.0"
+  }
+}
