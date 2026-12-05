@@ -54,38 +54,24 @@ class CityGenerator {
     this.materials = {
       pastelPink: new THREE.MeshLambertMaterial({
         color: this.colors.pastelPink,
-        roughness: 0.4,
-        metalness: 0.1
       }),
       pastelTurquoise: new THREE.MeshLambertMaterial({
         color: this.colors.pastelTurquoise,
-        roughness: 0.4,
-        metalness: 0.1
       }),
       pastelYellow: new THREE.MeshLambertMaterial({
         color: this.colors.pastelYellow,
-        roughness: 0.4,
-        metalness: 0.1
       }),
       pastelCream: new THREE.MeshLambertMaterial({
         color: this.colors.pastelCream,
-        roughness: 0.3,
-        metalness: 0.1
       }),
       pastelCoral: new THREE.MeshLambertMaterial({
         color: this.colors.pastelCoral,
-        roughness: 0.4,
-        metalness: 0.1
       }),
       white: new THREE.MeshLambertMaterial({
         color: this.colors.white,
-        roughness: 0.2,
-        metalness: 0.3
       }),
       glass: new THREE.MeshPhysicalMaterial({
         color: 0x88CCFF,
-        metalness: 0.1,
-        roughness: 0.1,
         transparent: true,
         opacity: 0.4,
         transmission: 0.9,
@@ -93,16 +79,12 @@ class CityGenerator {
       }),
       road: new THREE.MeshLambertMaterial({
         color: 0x333333,
-        roughness: 0.9
       }),
       sidewalk: new THREE.MeshLambertMaterial({
         color: 0xCCCCCC,
-        roughness: 0.8
       }),
       ocean: new THREE.MeshLambertMaterial({
         color: 0x006994,
-        roughness: 0.1,
-        metalness: 0.8
       })
     };
   }
@@ -338,8 +320,6 @@ class CityGenerator {
     const bodyGeometry = new THREE.BoxGeometry(width, height, depth);
     const bodyMaterial = new THREE.MeshLambertMaterial({
       color: this.colors.white,
-      roughness: 0.3,
-      metalness: 0.4
     });
     const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
     body.position.y = height / 2;
@@ -622,8 +602,6 @@ class CityGenerator {
     const bodyGeometry = new THREE.BoxGeometry(4, 1.5, 2);
     const bodyMaterial = new THREE.MeshLambertMaterial({
       color: Math.random() * 0xFFFFFF,
-      metalness: 0.8,
-      roughness: 0.2
     });
     const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
     body.position.y = 1;
@@ -640,8 +618,6 @@ class CityGenerator {
     // Windows
     const windowMaterial = new THREE.MeshPhysicalMaterial({
       color: 0x222222,
-      metalness: 0.1,
-      roughness: 0.1,
       transparent: true,
       opacity: 0.6
     });
